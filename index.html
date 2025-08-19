@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Farm Pal 🌾</title>
+  <style>
+    body {
+      background-color: #fffbe7;
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      padding: 30px;
+    }
+
+    h1 {
+      color: #6b8e23;
+    }
+
+    .farm {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      gap: 15px;
+      justify-content: center;
+      margin: 30px auto;
+    }
+
+    .plot {
+      width: 100px;
+      height: 100px;
+      background-color: #cce5b3;
+      border: 2px solid #8fbc8f;
+      font-size: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      cursor: pointer;
+      position: relative;
+      border-radius: 10px;
+    }
+
+    .level {
+      font-size: 12px;
+      color: #2e7d32;
+      margin-top: 4px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #66bb6a;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #4caf50;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌾 Farm Pal</h1>
+  <p>Click on empty plots to plant. Water all plants with the button.</p>
+  <div class="farm" id="farm">
+    <!-- Plots will be added here by JavaScript -->
+  </div>
+  <button onclick="waterAll()">💧 Water All</button>
+
+  <script>
+    const farmEl = document.getElementById("farm");
+    const plantStates = [];
+
+    const EMOJIS = {
+      empty: "🟫",
+      sprout: "🌱",
+      plant: "🌿",
+      tree: "🌳",
+      wilt: "🥀",
+      dead: "💀"
+    };
+
+    function createFarm(rows = 3, cols = 3) {
+      for (let i = 0; i < rows * cols; i++) {
+        plantStates[i] = {
+          stage: 0,        // 0 = empty, 1 = sprout, etc.
+          water: 0,
+          planted: false
+        };
+
+        const plot = document.createElement("div");
+        plot.className = "plot";
+        plot.innerHTML = `<div class="emoji">${EMOJIS.empty}</div><div class="level">-</div>`;
+        plot.addEventListener("click", () => plantSeed(i));
+        farmEl.appendChild(plot);
+      }
+    }
+
+    function plantSeed(index) {
+      const plant = plantStates[index];
+      if (!plant.planted) {
+        plant.planted = true;
+        plant.water = 5;
+        plant.stage = 1;
+        updatePlot(index);
+      }
+    }
+
+    function waterAll() {
+      plantStates.forEach((plant, i) => {
+        if (plant.planted && plant.stage !== -1) {
+          plant.water = Math.min(plant.water + 1, 10);
+          updatePlot(i);
+        }
+      });
+    }
+
+    function updatePlot(index) {
+      const plot = farmEl.children[index];
+      const plant = plantStates[index];
+      const emojiDiv = plot.querySelector(".emoji");
+      const levelDiv = plot.querySelector(".level");
+
+      if (!plant.planted) {
+        emojiDiv.textContent = EMOJIS.empty;
+        levelDiv.textContent = "-";
+        return;
+      }
+
+      // Update based on water
+      if (plant.water >= 8) {
+        plant.stage = 3; // tree
+        emojiDiv.textContent = EMOJIS.tree;
+      } else if (plant.water >= 5) {
+        plant.stage = 2; // plant
+        emojiDiv.textContent = EMOJIS.plant;
+      } else if (plant.water >= 3) {
+        plant.stage = 1; // sprout
+        emojiDiv.textContent = EMOJIS.sprout;
+      } else if (plant.water > 0) {
+        plant.stage = 4; // wilt
+        emojiDiv.textContent = EMOJIS.wilt;
+      } else {
+        plant.stage = -1; // dead
+        emojiDiv.textContent = EMOJIS.dead;
+      }
+
+      levelDiv.textContent = `Water: ${plant.water}`;
+    }
+
+    function decayWater() {
+      plantStates.forEach((plant, i) => {
+        if (plant.planted && plant.water > 0) {
+          plant.water--;
+          updatePlot(i);
+        }
+      });
+    }
+
+    createFarm();
+
+    setInterval(decayWater, 10000); // 10 seconds
+  </script>
+
+</body>
+</html>
